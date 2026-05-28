@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2D6A4F">
+<title>Mi Botiquín</title>
+<link rel="manifest" href="/manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --p: #2D6A4F; --pl: #52B788; --pp: #D8F3DC; --acc: #B7E4C7;
+  --w: #E76F51; --wp: #FDECD8;
+  --bg: #F0F4EF; --surface: #fff; --s2: #E8EFE7;
+  --t: #1B2D1A; --ts: #5A6E59; --n: #6B7C6A; --bd: #D4E6D0;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { font-size: 18px; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t); max-width: 500px; margin: 0 auto; min-height: 100vh; }
+
+/* HEADER */
+.hdr { background: var(--p); padding: 20px 18px 16px; position: sticky; top: 0; z-index: 100; }
+.hdr-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.ttl { font-family: 'DM Serif Display', serif; font-size: 24px; color: #fff; }
+.ttl span { color: var(--acc); font-style: italic; }
+.hdr-badge { background: rgba(255,255,255,.15); color: #fff; font-size: 13px; padding: 4px 12px; border-radius: 20px; }
+.srch { display: flex; align-items: center; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 10px 14px; gap: 10px; }
+.srch input { background: none; border: none; outline: none; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 16px; width: 100%; }
+.srch input::placeholder { color: rgba(255,255,255,.5); }
+
+/* TABS */
+.tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--bd); overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; padding: 13px 16px; font-size: 14px; font-weight: 500; color: var(--n); border-bottom: 2.5px solid transparent; cursor: pointer; white-space: nowrap; }
+.tab.active { color: var(--p); border-bottom-color: var(--p); font-weight: 600; }
+
+/* MAIN */
+.main { padding: 16px; padding-bottom: 100px; }
+
+/* STATS */
+.stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.sc { background: var(--surface); border-radius: 12px; padding: 14px 10px; text-align: center; box-shadow: 0 1px 8px rgba(0,0,0,.06); }
+.sn { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--p); line-height: 1; }
+.sl { font-size: 11px; color: var(--ts); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; font-weight: 500; }
+.sc.warn .sn { color: var(--w); }
+
+/* MED CARD */
+.cat-sec { margin-bottom: 20px; }
+.cat-hdr { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.cat-nm { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .7px; color: var(--ts); flex: 1; }
+.cat-ct { font-size: 12px; background: var(--s2); color: var(--n); padding: 2px 8px; border-radius: 10px; }
+.mc { background: var(--surface); border-radius: 16px; padding: 16px; margin-bottom: 10px; border-left: 3px solid transparent; cursor: pointer; display: flex; gap: 12px; align-items: flex-start; box-shadow: 0 1px 8px rgba(0,0,0,.06); }
+.mc.exp { border-left-color: var(--w); background: #FFF9F7; }
+.mc.sn2 { border-left-color: #F4A261; }
+.mic { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.mth { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+.mb { flex: 1; min-width: 0; }
+.mn { font-size: 16px; font-weight: 600; }
+.mg { font-size: 14px; color: var(--n); margin-top: 2px; }
+.mu { font-size: 14px; color: var(--ts); margin-top: 5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mft { display: flex; align-items: center; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
+.bdg { font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 6px; }
+.bq { background: var(--pp); color: var(--p); }
+.be { background: var(--s2); color: var(--ts); }
+.be.w { background: var(--wp); color: var(--w); }
+.br { background: #EEF2FF; color: #4F46E5; }
+
+/* FAB */
+.fab { position: fixed; bottom: 22px; left: 16px; right: 16px; max-width: 468px; margin: 0 auto; background: var(--p); color: #fff; border: none; border-radius: 16px; padding: 18px; font-family: 'DM Sans', sans-serif; font-size: 17px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 24px rgba(45,106,79,.35); z-index: 90; }
+
+/* MODAL */
+.ov { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200; display: none; align-items: flex-end; }
+.ov.open { display: flex; }
+.mod { background: var(--surface); border-radius: 24px 24px 0 0; padding: 8px 20px 36px; width: 100%; max-height: 94vh; overflow-y: auto; animation: su .3s ease; }
+@keyframes su { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.mhd { width: 42px; height: 4px; background: var(--bd); border-radius: 2px; margin: 12px auto 20px; }
+.mttl { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 20px; }
+
+/* CÁMARA */
+.cz { background: var(--bg); border: 2px dashed var(--pl); border-radius: 16px; padding: 36px 20px; text-align: center; cursor: pointer; position: relative; overflow: hidden; }
+.cz.has { border-style: solid; padding: 0; }
+.cz img { width: 100%; display: block; max-height: 220px; object-fit: cover; border-radius: 14px; }
+.cic { font-size: 44px; margin-bottom: 12px; }
+.clb { font-size: 16px; font-weight: 600; color: var(--n); }
+.csb { font-size: 14px; color: var(--ts); margin-top: 4px; }
+.chp { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,.65); color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+#fi { display: none; }
+
+/* SPINNER */
+.abx { background: var(--pp); border-radius: 12px; padding: 18px; text-align: center; display: none; margin-top: 12px; }
+.abx.vis { display: block; }
+.asp { width: 28px; height: 28px; border: 3px solid var(--acc); border-top-color: var(--p); border-radius: 50%; animation: sp .8s linear infinite; margin: 0 auto 10px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.atx { font-size: 15px; color: var(--p); font-weight: 500; }
+
+/* AI RESULT */
+.ar { background: var(--pp); border: 1px solid var(--acc); border-radius: 12px; padding: 14px; display: none; margin-top: 12px; }
+.ar.vis { display: block; }
+.arh { font-size: 13px; font-weight: 600; color: var(--p); margin-bottom: 6px; }
+
+/* FORM */
+.div { height: 1px; background: var(--bd); margin: 16px 0; }
+.fg { display: grid; gap: 14px; }
+.fr { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fgrp { display: flex; flex-direction: column; gap: 6px; }
+.flb { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--ts); }
+.fi2, .fsl, .fta { background: var(--bg); border: 1.5px solid var(--bd); border-radius: 12px; padding: 12px 14px; font-family: 'DM Sans', sans-serif; font-size: 16px; color: var(--t); outline: none; width: 100%; }
+.fta { resize: none; min-height: 80px; }
+.ban { background: var(--pl); color: #fff; border: none; border-radius: 12px; padding: 14px; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; }
+.ban:disabled { opacity: .5; cursor: not-allowed; }
+.bsv { background: var(--p); color: #fff; border: none; border-radius: 12px; padding: 16px; font-family: 'DM Sans', sans-serif; font-size: 17px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 10px; }
+.bcl { background: none; color: var(--n); border: none; padding: 14px; font-family: 'DM Sans', sans-serif; font-size: 16px; cursor: pointer; width: 100%; margin-top: 4px; }
+.qr { display: flex; align-items: center; background: var(--bg); border: 1.5px solid var(--bd); border-radius: 12px; overflow: hidden; }
+.qb { width: 46px; height: 46px; background: none; border: none; font-size: 22px; color: var(--p); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.qi { flex: 1; text-align: center; border: none; background: none; font-family: 'DM Sans', sans-serif; font-size: 18px; font-weight: 600; color: var(--t); outline: none; padding: 8px 0; }
+
+/* DETALLE */
+.dib { width: 68px; height: 68px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 34px; margin: 0 auto 12px; }
+.dnm { font-family: 'DM Serif Display', serif; font-size: 26px; text-align: center; }
+.dg { text-align: center; color: var(--n); font-size: 15px; margin: 4px 0 18px; }
+.ds { margin-bottom: 16px; }
+.dst { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--ts); margin-bottom: 6px; }
+.dtx { font-size: 15px; line-height: 1.6; }
+.dr { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--bd); font-size: 15px; }
+.dr:last-child { border-bottom: none; }
+.drl { color: var(--ts); }
+.drv { font-weight: 500; }
+.bdl { background: #FEE2E2; color: #DC2626; border: none; border-radius: 12px; padding: 14px; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer; width: 100%; margin-top: 10px; }
+
+/* EMPTY */
+.emp { text-align: center; padding: 48px 20px; color: var(--n); }
+.eic { font-size: 56px; margin-bottom: 14px; opacity: .5; }
+.etx { font-size: 16px; line-height: 1.7; }
+
+/* LOADING */
+.loading { text-align: center; padding: 40px; color: var(--ts); font-size: 15px; }
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-row">
+    <div class="ttl">Mi <span>Botiquín</span></div>
+    <div class="hdr-badge" id="tb">0 medicamentos</div>
+  </div>
+  <div class="srch">
+    <span style="color:rgba(255,255,255,.6);font-size:18px">⌕</span>
+    <input type="text" id="si" placeholder="Buscar medicamento o uso…" oninput="renderAll()">
+  </div>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="todas" onclick="selTab(this)">Todas</div>
+</div>
+
+<main class="main" id="mainContent">
+  <div class="loading">Cargando tu botiquín…</div>
+</main>
+
+<button class="fab" onclick="openAdd()">📷 &nbsp;Agregar medicamento</button>
+
+<!-- MODAL AGREGAR -->
+<div class="ov" id="addMod">
+  <div class="mod">
+    <div class="mhd"></div>
+    <div class="mttl">Nuevo medicamento</div>
+
+    <div class="cz" id="cz" onclick="trigCam()">
+      <div class="cic">📷</div>
+      <div class="clb">Fotografía del medicamento</div>
+      <div class="csb">Toca para abrir la cámara o galería</div>
+    </div>
+    <input type="file" id="fi" accept="image/*" capture="environment" onchange="handlePh(event)">
+
+    <div style="margin-top:12px">
+      <button class="ban" id="banal" onclick="analyzePhoto()" disabled>✨ &nbsp;Identificar con IA</button>
+    </div>
+
+    <div class="abx" id="abx">
+      <div class="asp"></div>
+      <div class="atx">Analizando el medicamento…</div>
+    </div>
+    <div class="ar" id="ar"></div>
+
+    <div class="div"></div>
+
+    <div class="fg">
+      <div class="fgrp">
+        <label class="flb">Nombre *</label>
+        <input class="fi2" id="fn" placeholder="Ej. Advil, Voltaren, Omeprazol…">
+      </div>
+      <div class="fr">
+        <div class="fgrp"><label class="flb">Genérico</label><input class="fi2" id="fge" placeholder="Ibuprofeno…"></div>
+        <div class="fgrp"><label class="flb">Concentración</label><input class="fi2" id="fc" placeholder="400mg"></div>
+      </div>
+      <div class="fgrp">
+        <label class="flb">Categoría</label>
+        <select class="fsl" id="fcat">
+          <option value="">Seleccionar…</option>
+          <option value="Analgésico / Antiinflamatorio">💊 Analgésico / Antiinflamatorio</option>
+          <option value="Antibiótico">🦠 Antibiótico</option>
+          <option value="Antihipertensivo">❤️ Antihipertensivo</option>
+          <option value="Antiácido / GI">🫁 Antiácido / GI</option>
+          <option value="Antihistamínico / Alérgico">🌿 Antihistamínico / Alérgico</option>
+          <option value="Hormonales / Metabólico">⚗️ Hormonal / Metabólico</option>
+          <option value="Vitamina / Suplemento">🌟 Vitamina / Suplemento</option>
+          <option value="Uso tópico">🧴 Uso tópico</option>
+          <option value="Sistema nervioso">🧠 Sistema nervioso</option>
+          <option value="Respiratorio">🫧 Respiratorio</option>
+          <option value="Otro">📦 Otro</option>
+        </select>
+      </div>
+      <div class="fgrp">
+        <label class="flb">Para qué sirve</label>
+        <textarea class="fta" id="fu" placeholder="Dolor de cabeza, fiebre, inflamación…"></textarea>
+      </div>
+      <div class="fr">
+        <div class="fgrp"><label class="flb">Caducidad</label><input class="fi2" id="fexp" type="month"></div>
+        <div class="fgrp">
+          <label class="flb">Receta</label>
+          <select class="fsl" id="frx"><option value="No">No requiere</option><option value="Sí">Requiere Rx</option></select>
+        </div>
+      </div>
+      <div class="fgrp">
+        <label class="flb">Cantidad disponible</label>
+        <div class="qr">
+          <button class="qb" onclick="chQty(-1)">−</button>
+          <input class="qi" id="fqty" type="number" value="1" min="1">
+          <button class="qb" onclick="chQty(1)">+</button>
+        </div>
+      </div>
+      <div class="fgrp"><label class="flb">Notas</label><input class="fi2" id="fnt" placeholder="Dosis habitual, indicaciones del médico…"></div>
+    </div>
+
+    <button class="bsv" id="btnSave" onclick="saveMed()">Guardar medicamento</button>
+    <button class="bcl" onclick="closeAdd()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL DETALLE -->
+<div class="ov" id="detMod">
+  <div class="mod" id="detCnt"></div>
+</div>
+
+<script>
+// ────────────────────────────────────────────────────────
+// CONFIG
+// ────────────────────────────────────────────────────────
+const API = ''; // Vacío = mismo origen (backend sirve el frontend)
+
+// ── Device ID — identifica este dispositivo/botiquín
+function getDeviceId() {
+  let id = localStorage.getItem('bq_device_id');
+  if (!id) {
+    id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('bq_device_id', id);
+  }
+  return id;
+}
+const DEVICE_ID = getDeviceId();
+
+// ── Categorías
+const CATS = {
+  'Analgésico / Antiinflamatorio': { c: '#FF6B6B', bg: '#FFF0F0', e: '💊' },
+  'Antibiótico':                   { c: '#845EC2', bg: '#F3EEFF', e: '🦠' },
+  'Antihipertensivo':              { c: '#E85D04', bg: '#FFF3EB', e: '❤️' },
+  'Antiácido / GI':                { c: '#0077B6', bg: '#EAF6FF', e: '🫁' },
+  'Antihistamínico / Alérgico':    { c: '#2D6A4F', bg: '#D8F3DC', e: '🌿' },
+  'Hormonales / Metabólico':       { c: '#F77F00', bg: '#FFF2E0', e: '⚗️' },
+  'Vitamina / Suplemento':         { c: '#F4A261', bg: '#FFF8F0', e: '🌟' },
+  'Uso tópico':                    { c: '#6BAED6', bg: '#EEF7FE', e: '🧴' },
+  'Sistema nervioso':              { c: '#6B5B95', bg: '#F4F0FF', e: '🧠' },
+  'Respiratorio':                  { c: '#52B788', bg: '#E8FFF0', e: '🫧' },
+  'Otro':                          { c: '#9E9E9E', bg: '#F5F5F5', e: '📦' }
+};
+const gc = c => CATS[c] || { c: '#9E9E9E', bg: '#F5F5F5', e: '💊' };
+
+// ── Estado
+let meds = [];
+let photoFile = null;
+let photoURL = null;
+let editId = null;
+let selTab2 = 'todas';
+
+// ────────────────────────────────────────────────────────
+// API CALLS
+// ────────────────────────────────────────────────────────
+async function apiGet(path) {
+  const r = await fetch(API + path);
+  return r.json();
+}
+async function apiPost(path, body) {
+  const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return r.json();
+}
+async function apiPut(path, body) {
+  const r = await fetch(API + path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return r.json();
+}
+async function apiDel(path) {
+  const r = await fetch(API + path, { method: 'DELETE' });
+  return r.json();
+}
+
+// ── Cargar medicamentos del servidor
+async function loadMeds() {
+  try {
+    const data = await apiGet(`/api/medicamentos/${DEVICE_ID}`);
+    meds = data.medicamentos || [];
+    renderAll();
+  } catch (err) {
+    console.error('Error cargando:', err);
+    document.getElementById('mainContent').innerHTML = `<div class="emp"><div class="eic">⚠️</div><div class="etx">No se pudo conectar al servidor.<br>Verifica tu conexión e intenta de nuevo.</div></div>`;
+  }
+}
+
+// ────────────────────────────────────────────────────────
+// HELPERS DE FECHA
+// ────────────────────────────────────────────────────────
+function expSt(m) {
+  if (!m) return 'ok';
+  const [y, mo] = m.split('-').map(Number);
+  const d = (new Date(y, mo - 1, 1) - new Date()) / 864e5;
+  return d < 0 ? 'expired' : d < 90 ? 'soon' : 'ok';
+}
+function fmtExp(m) {
+  if (!m) return '—';
+  const [y, mo] = m.split('-');
+  return ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][+mo-1] + ' ' + y;
+}
+
+// ────────────────────────────────────────────────────────
+// RENDER
+// ────────────────────────────────────────────────────────
+function renderAll() {
+  const q = document.getElementById('si').value.toLowerCase();
+  const filt = meds.filter(m =>
+    !q ||
+    m.nombre.toLowerCase().includes(q) ||
+    (m.generico||'').toLowerCase().includes(q) ||
+    (m.uso||'').toLowerCase().includes(q) ||
+    (m.categoria||'').toLowerCase().includes(q)
+  );
+  const tf = selTab2 === 'todas' ? filt : filt.filter(m => m.categoria === selTab2);
+  const expCt = meds.filter(m => expSt(m.caducidad) !== 'ok').length;
+
+  document.getElementById('tb').textContent = meds.length + ' medicamento' + (meds.length !== 1 ? 's' : '');
+
+  const cats = [...new Set(meds.map(m => m.categoria).filter(Boolean))].sort();
+  document.getElementById('tabs').innerHTML =
+    `<div class="tab ${selTab2==='todas'?'active':''}" data-tab="todas" onclick="selTab(this)">Todas</div>` +
+    cats.map(c => `<div class="tab ${selTab2===c?'active':''}" data-tab="${c}" onclick="selTab(this)">${c.split(' ')[0]}</div>`).join('');
+
+  const statsH = `<div class="stats">
+    <div class="sc"><div class="sn">${meds.length}</div><div class="sl">Total</div></div>
+    <div class="sc"><div class="sn">${cats.length}</div><div class="sl">Categorías</div></div>
+    <div class="sc ${expCt>0?'warn':''}"><div class="sn">${expCt}</div><div class="sl">Por revisar</div></div>
+  </div>`;
+
+  const mc = document.getElementById('mainContent');
+
+  if (!tf.length) {
+    mc.innerHTML = statsH + `<div class="emp">
+      <div class="eic">${meds.length === 0 ? '💊' : '🔍'}</div>
+      <div class="etx">${meds.length === 0 ? 'Tu botiquín está vacío.<br>Toca el botón de abajo para<br>agregar tu primer medicamento.' : 'Sin resultados para esa búsqueda.'}</div>
+    </div>`;
+    return;
+  }
+
+  const grp = {};
+  tf.forEach(m => { const c = m.categoria || 'Otro'; if (!grp[c]) grp[c] = []; grp[c].push(m); });
+
+  let h = statsH;
+  Object.entries(grp).forEach(([cat, items]) => {
+    const cfg = gc(cat);
+    h += `<div class="cat-sec"><div class="cat-hdr">
+      <div class="cat-dot" style="background:${cfg.c}"></div>
+      <div class="cat-nm">${cat}</div>
+      <div class="cat-ct">${items.length}</div>
+    </div>`;
+    items.forEach(m => {
+      const st = expSt(m.caducidad), el = fmtExp(m.caducidad);
+      h += `<div class="mc ${st==='expired'?'exp':st==='soon'?'sn2':''}" onclick="openDet(${m.id})">
+        ${m.foto_url ? `<img class="mth" src="${m.foto_url}" alt="">` : `<div class="mic" style="background:${cfg.bg}">${cfg.e}</div>`}
+        <div class="mb">
+          <div class="mn">${m.nombre}${m.concentracion ? ` <span style="font-weight:400;color:var(--n);font-size:14px">${m.concentracion}</span>` : ''}</div>
+          ${m.generico ? `<div class="mg">${m.generico}</div>` : ''}
+          ${m.uso ? `<div class="mu">${m.uso}</div>` : ''}
+          <div class="mft">
+            <span class="bdg bq">📦 ${m.cantidad||1}</span>
+            ${m.caducidad ? `<span class="bdg be ${st!=='ok'?'w':''}">${st==='expired'?'⚠️':st==='soon'?'⏳':'📅'} ${el}</span>` : ''}
+            ${m.receta==='Sí' ? `<span class="bdg br">Rx</span>` : ''}
+          </div>
+        </div>
+      </div>`;
+    });
+    h += `</div>`;
+  });
+  mc.innerHTML = h;
+}
+
+function selTab(el) { selTab2 = el.dataset.tab; renderAll(); }
+
+// ────────────────────────────────────────────────────────
+// CÁMARA / FOTO
+// ────────────────────────────────────────────────────────
+function trigCam() { document.getElementById('fi').click(); }
+
+function handlePh(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  photoFile = file;
+  const rd = new FileReader();
+  rd.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas');
+      const M = 1024; let w = img.width, h = img.height;
+      if (w > h) { if (w > M) { h = Math.round(h * M / w); w = M; } }
+      else        { if (h > M) { w = Math.round(w * M / h); h = M; } }
+      cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      photoURL = cv.toDataURL('image/jpeg', .82);
+      const cz = document.getElementById('cz');
+      cz.classList.add('has');
+      cz.innerHTML = `<img src="${photoURL}" alt=""><button class="chp" onclick="event.stopPropagation();trigCam()">Cambiar</button>`;
+      document.getElementById('banal').disabled = false;
+    };
+    img.src = ev.target.result;
+  };
+  rd.readAsDataURL(file);
+}
+
+// ────────────────────────────────────────────────────────
+// ANALIZAR CON IA
+// ────────────────────────────────────────────────────────
+async function analyzePhoto() {
+  if (!photoFile && !photoURL) return;
+  const btn = document.getElementById('banal');
+  btn.disabled = true;
+  document.getElementById('abx').classList.add('vis');
+  document.getElementById('ar').classList.remove('vis');
+
+  try {
+    // Convertir canvas a blob para enviar al backend
+    const blob = await new Promise(res => {
+      const cv = document.createElement('canvas');
+      const img = new Image(); img.src = photoURL;
+      img.onload = () => {
+        cv.width = img.width; cv.height = img.height;
+        cv.getContext('2d').drawImage(img, 0, 0);
+        cv.toBlob(b => res(b), 'image/jpeg', 0.82);
+      };
+    });
+
+    const fd = new FormData();
+    fd.append('foto', blob, 'medicamento.jpg');
+
+    const r = await fetch('/api/analizar', { method: 'POST', body: fd });
+    const data = await r.json();
+
+    document.getElementById('abx').classList.remove('vis');
+
+    if (!data.ok || !data.datos?.nombre) {
+      showArResult('⚠️ No se pudo identificar — ingresa los datos manualmente', '');
+    } else {
+      const p = data.datos;
+      if (p.nombre)      document.getElementById('fn').value = p.nombre;
+      if (p.generico)    document.getElementById('fge').value = p.generico;
+      if (p.concentracion) document.getElementById('fc').value = p.concentracion;
+      if (p.categoria)   document.getElementById('fcat').value = p.categoria;
+      if (p.uso)         document.getElementById('fu').value = p.uso;
+      if (p.caducidad)   document.getElementById('fexp').value = p.caducidad;
+      if (p.receta)      document.getElementById('frx').value = p.receta;
+      if (p.notas)       document.getElementById('fnt').value = p.notas;
+      showArResult(
+        `✨ Identificado: ${p.nombre}`,
+        `${p.generico ? `<b>Genérico:</b> ${p.generico}<br>` : ''}${p.uso ? `<b>Uso:</b> ${p.uso}` : ''}`
+      );
+    }
+    btn.disabled = false;
+  } catch (err) {
+    document.getElementById('abx').classList.remove('vis');
+    showArResult('❌ Error al analizar: ' + err.message, 'Verifica tu conexión e intenta de nuevo.');
+    btn.disabled = false;
+  }
+}
+
+function showArResult(title, body) {
+  const ar = document.getElementById('ar');
+  ar.classList.add('vis');
+  ar.innerHTML = `<div class="arh">${title}</div>${body ? `<div style="font-size:13px;color:var(--ts);line-height:1.6;margin-top:4px">${body}</div>` : ''}`;
+}
+
+// ────────────────────────────────────────────────────────
+// FORM
+// ────────────────────────────────────────────────────────
+function resetForm() {
+  photoFile = null; photoURL = null; editId = null;
+  document.getElementById('cz').classList.remove('has');
+  document.getElementById('cz').innerHTML = `<div class="cic">📷</div><div class="clb">Fotografía del medicamento</div><div class="csb">Toca para abrir la cámara o galería</div>`;
+  document.getElementById('fi').value = '';
+  document.getElementById('banal').disabled = true;
+  document.getElementById('abx').classList.remove('vis');
+  document.getElementById('ar').classList.remove('vis');
+  ['fn','fge','fc','fu','fnt'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fcat').value = '';
+  document.getElementById('fexp').value = '';
+  document.getElementById('frx').value = 'No';
+  document.getElementById('fqty').value = 1;
+  document.getElementById('btnSave').textContent = 'Guardar medicamento';
+}
+
+function openAdd() { resetForm(); document.getElementById('addMod').classList.add('open'); }
+function closeAdd() { document.getElementById('addMod').classList.remove('open'); }
+function chQty(d) { const el = document.getElementById('fqty'); el.value = Math.max(1, (parseInt(el.value)||1) + d); }
+
+async function saveMed() {
+  const nombre = document.getElementById('fn').value.trim();
+  if (!nombre) { alert('El nombre del medicamento es obligatorio'); return; }
+
+  const btn = document.getElementById('btnSave');
+  btn.textContent = 'Guardando…';
+  btn.disabled = true;
+
+  const body = {
+    device_id: DEVICE_ID,
+    nombre,
+    generico: document.getElementById('fge').value.trim(),
+    concentracion: document.getElementById('fc').value.trim(),
+    categoria: document.getElementById('fcat').value,
+    uso: document.getElementById('fu').value.trim(),
+    caducidad: document.getElementById('fexp').value,
+    receta: document.getElementById('frx').value,
+    cantidad: parseInt(document.getElementById('fqty').value) || 1,
+    notas: document.getElementById('fnt').value.trim(),
+    foto_url: photoURL || null
+  };
+
+  try {
+    let data;
+    if (editId) {
+      data = await apiPut(`/api/medicamentos/${editId}`, body);
+      if (data.ok) {
+        const idx = meds.findIndex(m => m.id === editId);
+        if (idx >= 0) meds[idx] = data.medicamento;
+      }
+    } else {
+      data = await apiPost('/api/medicamentos', body);
+      if (data.ok) meds.unshift(data.medicamento);
+    }
+    closeAdd();
+    renderAll();
+  } catch (err) {
+    alert('Error al guardar: ' + err.message);
+  } finally {
+    btn.textContent = 'Guardar medicamento';
+    btn.disabled = false;
+  }
+}
+
+// ────────────────────────────────────────────────────────
+// DETALLE
+// ────────────────────────────────────────────────────────
+function openDet(id) {
+  const m = meds.find(m => m.id === id); if (!m) return;
+  const cfg = gc(m.categoria || 'Otro');
+  const st = expSt(m.caducidad), el = fmtExp(m.caducidad);
+  document.getElementById('detCnt').innerHTML = `
+    <div class="mhd"></div>
+    ${m.foto_url ? `<img src="${m.foto_url}" style="width:100%;height:160px;object-fit:cover;border-radius:14px;margin-bottom:16px">` : ''}
+    <div class="dib" style="background:${cfg.bg}">${cfg.e}</div>
+    <div class="dnm">${m.nombre}</div>
+    ${m.generico ? `<div class="dg">${m.generico}${m.concentracion ? ' · ' + m.concentracion : ''}</div>` : ''}
+    ${m.uso ? `<div class="ds"><div class="dst">Para qué sirve</div><div class="dtx">${m.uso}</div></div>` : ''}
+    <div class="ds">
+      <div class="dr"><span class="drl">Categoría</span><span class="drv">${m.categoria||'—'}</span></div>
+      <div class="dr"><span class="drl">Cantidad</span><span class="drv">${m.cantidad} pieza${m.cantidad!==1?'s':''}</span></div>
+      <div class="dr"><span class="drl">Caducidad</span>
+        <span class="drv" style="color:${st==='expired'?'var(--w)':st==='soon'?'#F4A261':'var(--t)'}">
+          ${st==='expired'?'⚠️ VENCIDO — ':st==='soon'?'⏳ Próximo — ':''}${el}
+        </span>
+      </div>
+      <div class="dr"><span class="drl">Receta</span><span class="drv">${m.receta||'No'}</span></div>
+    </div>
+    ${m.notas ? `<div class="ds"><div class="dst">Notas</div><div class="dtx">${m.notas}</div></div>` : ''}
+    <button class="bsv" onclick="editMed(${m.id})">✏️ &nbsp;Editar</button>
+    <button class="bdl" onclick="delMed(${m.id})">🗑️ &nbsp;Eliminar medicamento</button>
+    <button class="bcl" onclick="closeDet()">Cerrar</button>`;
+  document.getElementById('detMod').classList.add('open');
+}
+
+function closeDet() { document.getElementById('detMod').classList.remove('open'); }
+
+function editMed(id) {
+  const m = meds.find(m => m.id === id); if (!m) return;
+  closeDet(); editId = id; resetForm();
+  photoURL = m.foto_url || null;
+  if (m.foto_url) {
+    const cz = document.getElementById('cz');
+    cz.classList.add('has');
+    cz.innerHTML = `<img src="${m.foto_url}" alt=""><button class="chp" onclick="event.stopPropagation();trigCam()">Cambiar</button>`;
+    document.getElementById('banal').disabled = false;
+  }
+  document.getElementById('fn').value = m.nombre || '';
+  document.getElementById('fge').value = m.generico || '';
+  document.getElementById('fc').value = m.concentracion || '';
+  document.getElementById('fcat').value = m.categoria || '';
+  document.getElementById('fu').value = m.uso || '';
+  document.getElementById('fexp').value = m.caducidad || '';
+  document.getElementById('frx').value = m.receta || 'No';
+  document.getElementById('fqty').value = m.cantidad || 1;
+  document.getElementById('fnt').value = m.notas || '';
+  document.getElementById('btnSave').textContent = 'Actualizar medicamento';
+  document.getElementById('addMod').classList.add('open');
+}
+
+async function delMed(id) {
+  if (!confirm('¿Eliminar este medicamento del botiquín?')) return;
+  try {
+    await apiDel(`/api/medicamentos/${id}?device_id=${DEVICE_ID}`);
+    meds = meds.filter(m => m.id !== id);
+    closeDet(); renderAll();
+  } catch (err) {
+    alert('Error al eliminar: ' + err.message);
+  }
+}
+
+// Cerrar modales tocando el fondo
+document.getElementById('addMod').addEventListener('click', function(e) { if (e.target === this) closeAdd(); });
+document.getElementById('detMod').addEventListener('click', function(e) { if (e.target === this) closeDet(); });
+
+// ── ARRANQUE
+loadMeds();
+</script>
+</body>
+</html>
